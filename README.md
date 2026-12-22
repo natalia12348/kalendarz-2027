@@ -10,3 +10,7 @@ Static HTML, CSS and JavaScript with no build step. Supabase provides sign-in (p
 2. Put the project URL and anon key in `config.js`.
 3. Add the site address under Authentication → URL Configuration → Redirect URLs.
 4. Serve the folder with any static host, for example `python3 -m http.server`.
+
+## Live
+
+https://kalendarz-2027-six.vercel.app
