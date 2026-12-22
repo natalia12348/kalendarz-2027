@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalendarz 2027</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ff9dc0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ff9dc0;--card:#fff3f8;--tint:#ffd6e5;--line:#ff9dc0;--hot:#cf0f5c;--ink:#520a2c;--soft:#8a2f58;--head:Fredoka,Nunito,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif;padding:20px 16px calc(110px + env(safe-area-inset-bottom,0px));overflow-x:clip}
+main{max-width:600px;margin:auto}main,.view{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+[hidden]{display:none!important}
+.card{background:var(--card);border-radius:26px;padding:20px 18px;box-shadow:0 5px 0 #f77fab}
+h1,h2,.num,.nav b{font-family:var(--head);font-weight:600;line-height:1.15;margin:0}
+h2{font-size:26px}p{margin:0}
+button,input,select{font:inherit;color:inherit;min-height:46px;border:0;border-radius:14px}
+button{cursor:pointer;font-weight:700;background:var(--tint)}button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#login{max-width:420px;margin:8vh auto 0}#login form{grid-template-columns:1fr}#login h2{margin-bottom:14px}
+#login button{min-height:50px}#login .alt{background:var(--tint);color:var(--ink)}
+#authmsg{min-height:22px;margin-top:12px;text-align:center;font-size:15px;color:var(--soft)}
+#logout{display:block;margin:0 auto;background:none;text-decoration:underline;color:var(--ink)}
+</style>
+<section id="login" class="card" hidden><h2 id="authtitle">Zaloguj się</h2>
+<form id="auth">
+<input id="email" type="email" autocomplete="email" placeholder="E-mail" aria-label="E-mail" required>
+<input id="pass" type="password" autocomplete="current-password" placeholder="Hasło (min. 6 znaków)" aria-label="Hasło" minlength="6" required>
+<button id="signin">Zaloguj</button>
+<button type="button" id="signup" class="alt">Załóż konto</button>
+<button type="button" id="link" class="alt">Wyślij mi link do logowania</button>
+</form><p id="authmsg" role="status"></p></section>
+<main hidden>
+
+<style>
+h1{font-size:clamp(26px,7.4vw,36px);text-align:center;text-wrap:balance;padding:4px 0}
+.tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,110px));justify-content:center;gap:8px;background:var(--card);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;box-shadow:0 -4px 18px rgba(160,10,71,.22)}
+.tabs button{background:none;height:56px;font-size:14px;line-height:1.2;padding:0;color:var(--soft)}.tabs svg{display:block;width:24px;height:24px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tabs [aria-selected=true]{background:var(--hot);color:#fff}
+.nav{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;gap:8px;text-align:center}
+.nav b{font-size:20px}.nav button{font-size:22px;padding:0}
+</style>
+<h1 lang="es">Todo es posible cuando tú quieres.</h1>
+<div class="tabs" role="tablist"><button type="button" role="tab" id="tab-day" data-tab="day" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 9C8 2 16 2 12 9M15 12C22 8 22 16 15 12M12 15C16 22 8 22 12 15M9 12C2 16 2 8 9 12"/></svg>Dzień</button><button type="button" role="tab" id="tab-cal" data-tab="cal" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 2V6M16 2V6"/></svg>Kalendarz</button><button type="button" role="tab" id="tab-res" data-tab="res" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V13M12 20V4M19 20V9"/></svg>Wyniki</button></div>
+
+<style>
+#flower{display:block;width:min(100%,270px);margin:12px auto 6px}#flower path{transition:fill .35s}
+#msg{text-align:center;font-weight:700;font-size:18px;max-width:34ch;margin:auto;text-wrap:balance}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto 184px;align-items:center;gap:8px;padding:10px 0;border-bottom:2px solid var(--tint)}
+.row:last-child{border:0;padding-bottom:0}
+.row>div:first-child{overflow-wrap:anywhere}.row strong{display:block;font-weight:700;line-height:1.25}.row small{font-size:14px;color:var(--soft)}
+.yn{grid-column:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.yn button{padding:0 4px;white-space:nowrap}
+.yn .on{background:var(--hot);color:#fff}.yn .off{background:var(--ink);color:#fff}
+.w>div:first-child,.w .yn{grid-column:1/-1}.w .yn{grid-template-columns:repeat(3,minmax(0,1fr))}
+.x{grid-template-columns:minmax(0,1fr) 44px}.x .yn{grid-column:1/-1}
+.del{background:none;padding:0;width:44px;font-size:22px;color:var(--soft)}
+form{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px}
+form label,form input{grid-column:1/-1}form label{font:600 22px/1.15 var(--head)}
+form input,form select{background:#fff;border:2px solid var(--line);padding:0 12px;width:100%}
+form button{background:var(--hot);color:#fff;padding:0 4px}
+#status{min-height:22px;font-size:14px;color:var(--soft);text-align:center}#status button{background:none;text-decoration:underline;padding:0 6px}
+</style>
+<div class="view" id="v-day">
+<section class="card" aria-label="Wybrany dzień"><div class="nav"><button id="prev" aria-label="Poprzedni dzień">‹</button><b id="date"></b><button id="next" aria-label="Następny dzień">›</button></div>
+<svg id="flower" viewBox="0 0 300 330" role="img"></svg><p id="msg" aria-live="polite"></p></section>
+<section class="card"><h2>Ciało</h2><div id="body"></div></section>
+<section class="card"><h2>Umysł</h2><div id="mind"></div></section>
+<form id="add" class="card"><label for="topic">Dodaj do nauki</label>
+<input id="topic" maxlength="80" autocomplete="off" placeholder="np. zarządzanie jakością" required>
+<select id="often" aria-label="Jak często"><option value="all">Codziennie</option><option value="one">Tylko ten dzień</option></select>
+<button id="addb">Dodaj</button></form>
+<div id="status" role="status">Łączę z zapisem…</div>
+</div>
+
+<style>
+.dow,#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.dow{margin:14px 0 5px;font-size:14px;color:var(--soft)}
+#grid button{padding:0;position:relative;height:46px;background:#ffe6ef}
+.l1{background:#ffb8d2!important}.l2{background:#fa7eab!important}.l3{background:var(--hot)!important;color:#fff}
+#grid .miss{border:3px solid #e80000}#months .miss{box-shadow:0 0 0 2px #e80000}
+#grid .sel{box-shadow:0 0 0 3px var(--ink)}
+#grid .t::after{content:"";position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:currentColor}
+.key{font-size:14px;color:var(--soft);margin-top:14px}
+#months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+#months button{display:flex;flex-direction:column;background:#ffe6ef;padding:12px;text-align:left}
+#months span{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px;width:100%}
+#months i{aspect-ratio:1;border-radius:50%;background:#ffcade}
+@media(min-width:560px){#months{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<div class="view" id="v-cal" hidden>
+<section class="card"><div class="nav"><button id="pm" aria-label="Poprzedni miesiąc">‹</button><b id="mon"></b><button id="nm" aria-label="Następny miesiąc">›</button></div>
+<div class="dow"><span>pn</span><span>wt</span><span>śr</span><span>cz</span><span>pt</span><span>sb</span><span>nd</span></div><div id="grid"></div>
+<p class="key">Im ciemniejszy róż, tym więcej zrobione. Kropka oznacza trening. Czerwona ramka: tydzień bez 2 siłowych i 2 cardio.</p></section>
+<section class="card"><h2>Cały rok 2027</h2><div id="months"></div></section>
+</div>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two h2{font-size:18px;min-height:2.3em}.two p{font-size:14px;color:var(--soft)}
+.num{font-size:60px;line-height:1;color:var(--hot)}
+.goal,.hab span{display:block;height:12px;background:var(--tint);border-radius:9px;overflow:hidden}.goal{margin:10px 0 8px}
+.goal i,.hab i{display:block;height:100%;background:var(--hot);border-radius:9px;transition:width .4s}
+.balls{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.balls i{width:42px;height:42px;border-radius:50%;border:3px solid var(--hot)}.balls .f{background:var(--hot)}
+.hab{margin-top:14px}.hab div{display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-bottom:4px}
+</style>
+<div class="view" id="v-res" hidden>
+<div class="two">
+<section class="card"><h2>Dni bez słodyczy</h2><div class="num" id="run-sweet">0</div><div class="goal"><i id="bar-sweet" style="width:0"></i></div><p id="goal-sweet"></p></section>
+<section class="card"><h2>Dni bez kłamstw</h2><div class="num" id="run-lie">0</div><div class="goal"><i id="bar-lie" style="width:0"></i></div><p id="goal-lie"></p></section>
+<section class="card"><h2>Siłowe w tym tygodniu</h2><div class="balls" id="balls-1"></div><p id="week-1"></p></section>
+<section class="card"><h2>Cardio w tym tygodniu</h2><div class="balls" id="balls-2"></div><p id="week-2"></p></section>
+</div>
+<section class="card"><h2 id="hm"></h2><div id="habits"></div></section>
+</div>
+<button type="button" id="logout">Wyloguj</button>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const A='2026-12-23',Z='2027-12-31',ES='2027-02-01',EX='2027-01-25';
+const M=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
+const p2=n=>String(n).padStart(2,'0'),ms=s=>Date.parse(s+'T00:00:00Z');
+const add=(s,n)=>new Date(ms(s)+n*864e5).toISOString().slice(0,10),diff=(a,b)=>Math.round((ms(b)-ms(a))/864e5);
+const now=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const clamp=s=>s<A?A:s>Z?Z:s,ref=()=>clamp(now());
+const vm=s=>s<'2027'?0:+s.slice(5,7),mn=m=>m?M[m-1]:'Grudzień 2026',mp=m=>m?'2027-'+p2(m)+'-':'2026-12-';
+const wd=s=>(new Date(ms(s)).getUTCDay()+6)%7,dim=m=>new Date(Date.UTC(2027,m,0)).getUTCDate();
+const days=n=>n===1?'1 dzień':n+' dni';
+const BODY=[['food','Zdrowe jedzenie','Tak','Nie'],['water','Piłam wodę','Tak','Nie'],['sweet','Słodycze','Nie było','Były']];
+const LANG=[['es','Hiszpański'],['en','Angielski']];
+const MSG=['Dbasz dziś o dwie rzeczy naraz: o ciało i o umysł.','Zacznij od najłatwiejszego. Reszta pójdzie za ciosem.','Dziesięć minut nauki to o dziesięć więcej niż zero.','Nie musi być idealnie. Ma być dzisiaj.','Szklanka wody i pierwszy krok już za Tobą.','Zrób to dla siebie z jutra, ona Ci podziękuje.','Masz prawo iść powoli. Ważne, że idziesz.','Ruch dziś, lepsza głowa wieczorem.','Jedno małe „tak” wystarczy, żeby ruszyć.','Gorszy dzień niczego nie kasuje. Wracasz i lecisz dalej.','Twoje ciało pracuje dla Ciebie cały dzień. Daj mu coś dobrego.','Uczysz się dla siebie i to widać z każdym tygodniem.','Odpoczynek też jest częścią planu.'];
+let db=null,ok=false,S={},T=[],sel=ref(),view=vm(sel),lastRef=sel,undo=null;
+const D=s=>S[s.slice(0,7)]?.[s.slice(8)]||{};
+const topics=s=>T.filter(t=>t.from<=s&&(!t.to||t.to>=s));
+// Trening i hiszpański przed lutym liczą się tylko na plus.
+const items=s=>{const d=D(s),k=['food','water','sweet','lie'];if(d.gym>0)k.push('gym');if(s>=ES||d.es===1)k.push('es');k.push('en',...topics(s).map(t=>'t_'+t.id));return k};
+const prog=s=>{const d=D(s),k=items(s);return[k.filter(x=>d[x]>0).length,k.length]};
+const lvl=s=>{const[a,b]=prog(s),r=a/b;return!a?'':r<.5?'l1':r<1?'l2':'l3'};
+const say=(t,b)=>{$('status').textContent=t;if(b){const x=document.createElement('button');x.type='button';x.textContent=b[0];x.onclick=b[1];$('status').append(x)}};
+
+function flower(){const d=D(sel),k=items(sel),[a,n]=prog(sel);let h='<path d="M150 190C148 240 158 280 150 330" stroke="#2f8f5b" stroke-width="9" fill="none"/><path d="M152 290C190 285 210 262 214 238C180 240 156 256 152 290Z" fill="#2f8f5b"/><path d="M151 308C116 302 98 284 92 260C126 262 148 278 151 308Z" fill="#46a873"/>';
+const w=Math.min(46,250/n);
+k.forEach((x,i)=>{const on=d[x]>0;h+=`<path transform="rotate(${360/n*i} 150 145)" d="M150 145C${150-w*1.5} 105 ${150-w} 18 150 22C${150+w} 18 ${150+w*1.5} 105 150 145Z" fill="${on?(i%2?'#cf0f5c':'#e5317a'):'#ffd6e5'}" stroke="#fff" stroke-width="3"/>`});
+h+=`<circle cx="150" cy="145" r="36" fill="#fff3f8"/><text x="150" y="154" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="27" fill="#520a2c">${a}/${n}</text>`;
+$('flower').innerHTML=h;$('flower').setAttribute('aria-label',`Zrobione ${a} z ${n}`)}
+
+const row=(k,name,y,n,note,del)=>{const v=D(sel)[k],dis=!ok||sel>ref()?' disabled':'';return`<div class="row${del?' x':''}"><div><strong>${esc(name)}</strong>${note?`<small>${note}</small>`:''}</div>${del?`<button type="button" class="del" data-del="${esc(del)}" aria-label="Usuń: ${esc(name)}"${ok?'':' disabled'}>×</button>`:''}<div class="yn" role="group" aria-label="${esc(name)}"><button type="button" id="y-${esc(k)}" data-k="${esc(k)}" data-v="1" class="${v===1?'on':''}" aria-pressed="${v===1}"${dis}>${y}</button><button type="button" id="n-${esc(k)}" data-k="${esc(k)}" data-v="0" class="${v===0?'off':''}" aria-pressed="${v===0}"${dis}>${n}</button></div></div>`};
+
+// gym: 1 siłowe, 2 cardio, 3 oba, 0 nie było
+const gymRow=()=>{const v=D(sel).gym,dis=!ok||sel>ref()?' disabled':'';return'<div class="row w"><div><strong>Ćwiczenia</strong></div><div class="yn" role="group" aria-label="Ćwiczenia">'+[[1,'Siłowe'],[2,'Cardio'],[0,'Nie było']].map(([b,x])=>{const on=b?(v&b)>0:v===0;return`<button type="button" id="g-${b}" data-g="${b}" class="${on?(b?'on':'off'):''}" aria-pressed="${on}"${dis}>${x}</button>`}).join('')+'</div></div>'};
+const cnt=(mo,b)=>{let g=0;for(let i=0;i<7;i++)if(D(add(mo,i)).gym&b)g++;return g};
+// tydzień (pn-nd), który już minął bez 2 siłowych albo bez 2 cardio
+const miss=s=>{const mo=add(s,-wd(s));return s>=A&&add(mo,6)<now()&&(cnt(mo,1)<2||cnt(mo,2)<2)};
+
+function draw(){const f=document.activeElement?.id,t=now(),r=ref();if(r!==lastRef){if(sel===lastRef){sel=r;view=vm(r)}lastRef=r}
+$('date').textContent=new Date(ms(sel)).toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+$('prev').disabled=sel===A;$('next').disabled=sel===Z;
+flower();
+const[a,n]=prog(sel);
+$('msg').textContent=sel>r?'Ten dzień dopiero przed Tobą.':a===n?'Pełny rozkwit! Brawo, cały dzień zrobiony.':D(sel).sweet===0?'Jeden słodki dzień to nie koniec. Rekord zostaje, liczymy dalej.':MSG[diff(A,sel)%MSG.length];
+$('body').innerHTML=BODY.map(b=>row(...b)).join('')+gymRow();
+$('mind').innerHTML=row('lie','Kłamstwo','Nie było','Było')+LANG.map(l=>row(l[0],l[1],'Tak','Nie','')).join('')+topics(sel).map(x=>row('t_'+x.id,x.name,'Tak','Nie',x.to===x.from?'Tylko ten dzień':'',x.id)).join('');
+$('addb').disabled=!ok;
+for(const k of['sweet','lie']){let run=0,best=0;for(let s=A;s<=r;s=add(s,1)){const v=D(s)[k];if(v===1)best=Math.max(best,++run);if(v===0)run=0}
+const goal=[3,7,14,30,60,100,150,200,300,365].find(g=>g>run)||365;
+$('run-'+k).textContent=run;$('bar-'+k).style.width=Math.min(100,run/goal*100)+'%';$('goal-'+k).textContent=`Następny cel: ${goal} dni. Twój rekord: ${days(best)}.`}
+const mo=add(r,-wd(r));
+for(const b of[1,2]){const g=cnt(mo,b);$('balls-'+b).innerHTML=Array.from({length:Math.max(2,g)},(_,i)=>`<i class="${i<g?'f':''}"></i>`).join('');$('week-'+b).textContent=g>=2?`Cel tygodnia zrobiony! Razem: ${g}.`:`${g} z 2`}
+$('hm').textContent=view?M[view-1]+' 2027':mn(0);$('mon').textContent=view?M[view-1]+' 2027':mn(0);$('pm').disabled=view===0;$('nm').disabled=view===12;
+const pre=mp(view),L=dim(view);
+$('grid').innerHTML=Array.from({length:L},(_,i)=>{const s=pre+p2(i+1);return`<button type="button" id="d${i+1}" data-d="${s}" class="${lvl(s)}${s===sel?' sel':''}${D(s).gym>0?' t':''}${miss(s)?' miss':''}"${i?'':` style="grid-column:${wd(s)+1}"`} ${s<A?'disabled ':''}aria-label="${i+1} ${mn(view)}, zrobione ${prog(s).join(' z ')}${miss(s)?', za mało treningów w tym tygodniu':''}">${i+1}</button>`}).join('');
+const c=k=>{let q=0;for(let i=1;i<=L;i++)if(k==='str'?D(pre+p2(i)).gym&1:k==='car'?D(pre+p2(i)).gym&2:D(pre+p2(i))[k]===1)q++;return q};
+$('habits').innerHTML=[['food','Zdrowe jedzenie'],['water','Woda'],['sweet','Bez słodyczy'],['lie','Bez kłamstw'],['str','Siłowe'],['car','Cardio'],...LANG].map(([k,x])=>{const q=c(k);return`<div class="hab"><div><b>${x}</b><b>${days(q)}</b></div><span><i style="width:${q/L*100}%"></i></span></div>`}).join('');
+$('months').innerHTML=Array.from({length:12},(_,k)=>k+1).map(m=>`<button type="button" id="m${m}" data-m="${m}">${mn(m)}<span>${Array.from({length:dim(m)},(_,i)=>{const s=mp(m)+p2(i+1);return`<i class="${lvl(s)}${miss(s)?' miss':''}"${i?'':` style="grid-column:${wd(s)+1}"`}></i>`}).join('')}</span></button>`).join('');
+if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
+
+const dirty=new Set(),busy=new Set();
+async function save(m){dirty.add(m);if(busy.has(m))return;busy.add(m);say('Zapisuję…');
+try{while(dirty.has(m)){dirty.delete(m);await db.doc('months/'+m).set({d:JSON.parse(JSON.stringify(S[m]))})}say('Zapisane.')}
+catch(e){dirty.add(m);say('Nie udało się zapisać. ',['Spróbuj ponownie',()=>save(m)])}finally{busy.delete(m)}}
+let tab='day';const show=x=>{tab=x;for(const k of['day','cal','res']){$('v-'+k).hidden=k!==x;$('tab-'+k).setAttribute('aria-selected',k===x)}};
+const go=s=>{sel=clamp(s);view=vm(sel);draw()};
+async function topicWrite(fn,msg){try{await fn();say(msg[0],msg[1])}catch(e){say('Nie udało się zapisać tematu. Spróbuj jeszcze raz.')}}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+if(x.tab){show(x.tab);scrollTo(0,0)}
+else if(x.k&&ok){const m=sel.slice(0,7),d=sel.slice(8),o={...D(sel)},v=+x.v;if(o[x.k]===v)delete o[x.k];else o[x.k]=v;S[m]={...S[m],[d]:o};draw();save(m)}
+else if(x.g&&ok){const m=sel.slice(0,7),d=sel.slice(8),o={...D(sel)},b=+x.g,v=o.gym;const n=b?((v||0)^b)||null:v===0?null:0;if(n===null)delete o.gym;else o.gym=n;S[m]={...S[m],[d]:o};draw();save(m)}
+else if(x.del&&ok){const t=T.find(q=>q.id===x.del);if(!t)return;const old={name:t.name,from:t.from,to:t.to||null},ref1=db.doc('topics/'+t.id),end=add(sel,-1);
+topicWrite(()=>end<t.from?ref1.delete():ref1.set({...old,to:end}),['Usunięto z listy. ',['Cofnij',()=>topicWrite(()=>ref1.set(old),['Przywrócono.'])]])}
+else if(x.d){go(x.d);show('day');scrollTo(0,0)}
+else if(x.m){view=+x.m;draw();$('grid').scrollIntoView({block:'center'})}});
+$('prev').onclick=()=>go(add(sel,-1));$('next').onclick=()=>go(add(sel,1));
+$('pm').onclick=()=>{view--;draw()};$('nm').onclick=()=>{view++;draw()};
+$('add').onsubmit=e=>{e.preventDefault();const name=$('topic').value.trim();if(!name||!ok)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+topicWrite(async()=>{await db.doc('topics/'+id).set({name,from:sel,to:$('often').value==='one'?sel:null});$('topic').value=''},['Dodano: '+name])};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+
+const readM=q=>q.docs.forEach(d=>{if(!dirty.has(d.id)&&!busy.has(d.id))S[d.id]=d.data().d||{}});
+const readT=q=>{T=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.id<b.id?-1:1)};
+async function load(){try{const[m,t]=await Promise.all([db.collection('months').get(),db.collection('topics').get()]);readM(m);readT(t);
+if(m.metadata?.fromCache||t.metadata?.fromCache){draw();return setTimeout(load,3000)}
+ok=true;say('Zapisuje się samo.');draw()}catch(e){say('Nie mogę wczytać danych. ',['Spróbuj ponownie',load])}}
+async function boot(d){if(d.tab)show(d.tab);if(d.sel){sel=clamp(d.sel);view=d.view??view;$('topic').value=d.topic||'';$('often').value=d.often||'all'}draw();
+const w=setTimeout(()=>{if(!ok)say('Wczytywanie trwa dłużej niż zwykle. Sprawdź internet.')},10000);
+db=await window.claude?.use?.('db');if(!db){clearTimeout(w);return say('Brak połączenia z zapisem.')}
+await load();clearTimeout(w);
+const err=()=>say('Utracono połączenie. Odśwież stronę.');
+db.collection('months').onSnapshot(q=>{readM(q);draw()},err);db.collection('topics').onSnapshot(q=>{readT(q);draw()},err)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({sel,tab,view,topic:$('topic').value,often:$('often').value}));
+if(hot?.ready)hot.ready(d=>boot(d||{}));else boot(hot?.data??{});
+}</script></body></html>
