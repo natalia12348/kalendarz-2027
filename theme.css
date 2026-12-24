@@ -1,0 +1,41 @@
+:root{--bg:#ffc2d9;--card:#fffafc;--tint:#ffe3ee;--line:#ffc2d9}
+body{background:linear-gradient(165deg,#ffa6c8 0%,#ffc9d9 38%,#ffd9c7 68%,#e9ccff 100%) fixed;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+radial-gradient(circle at 8% 12%,#ffffffb0 0 70px,transparent 190px),
+radial-gradient(circle at 96% 34%,#fff3b080 0 40px,transparent 180px),
+radial-gradient(circle at 6% 78%,#c9a6ff66 0 40px,transparent 200px),
+radial-gradient(circle at 90% 92%,#ff7fb066 0 50px,transparent 200px)}
+.card{background:rgba(255,250,252,.9);border:1px solid #fff;border-radius:30px;box-shadow:0 12px 30px -10px rgba(160,20,85,.32),inset 0 1px 0 #fff}
+button{transition:transform .15s,box-shadow .2s,background-color .2s}
+button:not(:disabled):hover{transform:translateY(-1px)}button:not(:disabled):active{transform:scale(.95)}
+.yn .on,.tabs [aria-selected=true],form button,.l3{background:linear-gradient(145deg,#f24788,#c30a55)!important;color:#fff;box-shadow:0 6px 14px -5px rgba(195,10,85,.6)}
+.yn .off{background:linear-gradient(145deg,#8a2f63,#520a2c)}
+#signup,#link{box-shadow:none;background:var(--tint)!important;color:var(--ink)}
+.brand{font:600 13px/1 var(--head);letter-spacing:.22em;text-transform:uppercase;color:var(--hot);text-align:center}
+.hero{text-align:center;padding:6px 0 2px}.hero .brand{display:inline-block;background:#ffffffc4;padding:8px 16px;border-radius:30px}
+h1{color:#6d0b3a;text-shadow:0 2px 0 #ffffffb0;padding:10px 0 0}
+h2{display:flex;align-items:center;gap:8px}
+h2::after{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,#ffb3d0,transparent)}
+.two h2::after{display:none}
+#login{margin:2vh auto 0;text-align:center}#login h2{font-size:18px;margin:20px 0 12px;color:var(--soft)}
+#login h2::before{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradient(270deg,#ffb3d0,transparent)}
+.art{display:block;width:130px;height:130px;margin:0 auto 10px;filter:drop-shadow(0 8px 12px rgba(195,10,85,.3));animation:spin 40s linear infinite}
+.tag{font:600 22px/1.2 var(--head);margin:8px 0 18px;text-wrap:balance}
+#guest{width:100%;min-height:54px;font-size:18px;color:#fff;background:linear-gradient(145deg,#f24788,#c30a55);box-shadow:0 8px 18px -6px rgba(195,10,85,.65)}
+.hint{font-size:14px;color:var(--soft);margin-top:8px}
+#flower{overflow:visible;filter:drop-shadow(0 10px 14px rgba(195,10,85,.18))}
+.bloom{transform-origin:150px 190px;animation:sway 6s ease-in-out infinite}
+.spark{transform-box:fill-box;transform-origin:center;animation:twinkle 1.6s ease-in-out infinite}
+#date::first-letter{text-transform:uppercase}.nav button{border-radius:50%;width:46px}
+#msg{background:linear-gradient(135deg,#ffe3ee,#fff0dc);border-radius:18px;padding:12px 16px;max-width:none}
+.row strong{display:flex;align-items:center}.row strong::before{flex:none;display:grid;place-items:center;width:34px;height:34px;margin-right:8px;border-radius:12px;background:var(--tint);font-size:18px}
+.row:has([data-k=food]) strong::before{content:"🥗"}.row:has([data-k=water]) strong::before{content:"💧"}
+.row:has([data-k=sweet]) strong::before{content:"🍭"}.row:has([data-k=lie]) strong::before{content:"🤍"}
+.row:has([data-g]) strong::before{content:"🏋️"}.row:has([data-k=es]) strong::before{content:"💃"}
+.row:has([data-k=en]) strong::before{content:"☕"}.row:has([data-k^=t_]) strong::before{content:"📚"}
+.tabs{background:rgba(255,250,252,.94);backdrop-filter:blur(12px)}
+.num{background:linear-gradient(160deg,#ff5c9d,#a8074a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.goal i,.hab i,.balls .f{background:linear-gradient(90deg,#ff7fb0,#cf0f5c)}
+@keyframes sway{50%{transform:rotate(2.5deg) scale(1.02)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes twinkle{50%{transform:scale(.4);opacity:.4}}

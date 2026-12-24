@@ -25,7 +25,11 @@ button{cursor:pointer;font-weight:700;background:var(--tint)}button:disabled{cur
 #authmsg{min-height:22px;margin-top:12px;text-align:center;font-size:15px;color:var(--soft)}
 #logout{display:block;margin:0 auto;background:none;text-decoration:underline;color:var(--ink)}
 </style>
-<section id="login" class="card" hidden><h2 id="authtitle">Zaloguj się</h2>
+<section id="login" class="card" hidden><svg class="art" viewBox="0 0 200 200" aria-hidden="true"><path transform="rotate(0 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#e5317a" stroke="#fff" stroke-width="3"/><path transform="rotate(45 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#ff8fb8" stroke="#fff" stroke-width="3"/><path transform="rotate(90 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#e5317a" stroke="#fff" stroke-width="3"/><path transform="rotate(135 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#ff8fb8" stroke="#fff" stroke-width="3"/><path transform="rotate(180 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#e5317a" stroke="#fff" stroke-width="3"/><path transform="rotate(225 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#ff8fb8" stroke="#fff" stroke-width="3"/><path transform="rotate(270 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#e5317a" stroke="#fff" stroke-width="3"/><path transform="rotate(315 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#ff8fb8" stroke="#fff" stroke-width="3"/><circle cx="100" cy="100" r="24" fill="#ffd76a" stroke="#fff" stroke-width="4"/></svg>
+<p class="brand">Kalendarz 2027</p><p class="tag" lang="es">Todo es posible cuando tú quieres.</p>
+<button type="button" id="guest">Wejdź bez logowania</button>
+<p class="hint">Dane zostaną tylko w tej przeglądarce.</p>
+<h2 id="authtitle">albo zaloguj się</h2>
 <form id="auth">
 <input id="email" type="email" autocomplete="email" placeholder="E-mail" aria-label="E-mail" required>
 <input id="pass" type="password" autocomplete="current-password" placeholder="Hasło (min. 6 znaków)" aria-label="Hasło" minlength="6" required>
@@ -43,7 +47,7 @@ h1{font-size:clamp(26px,7.4vw,36px);text-align:center;text-wrap:balance;padding:
 .nav{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;gap:8px;text-align:center}
 .nav b{font-size:20px}.nav button{font-size:22px;padding:0}
 </style>
-<h1 lang="es">Todo es posible cuando tú quieres.</h1>
+<header class="hero"><p class="brand">Kalendarz 2027</p><h1 lang="es">Todo es posible cuando tú quieres.</h1></header>
 <div class="tabs" role="tablist"><button type="button" role="tab" id="tab-day" data-tab="day" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 9C8 2 16 2 12 9M15 12C22 8 22 16 15 12M12 15C16 22 8 22 12 15M9 12C2 16 2 8 9 12"/></svg>Dzień</button><button type="button" role="tab" id="tab-cal" data-tab="cal" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 2V6M16 2V6"/></svg>Kalendarz</button><button type="button" role="tab" id="tab-res" data-tab="res" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V13M12 20V4M19 20V9"/></svg>Wyniki</button></div>
 
 <style>
@@ -119,6 +123,7 @@ form button{background:var(--hot);color:#fff;padding:0 4px}
 <button type="button" id="logout">Wyloguj</button>
 </main>
 
+<link rel="stylesheet" href="theme.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
@@ -145,10 +150,11 @@ const prog=s=>{const d=D(s),k=items(s);return[k.filter(x=>d[x]>0).length,k.lengt
 const lvl=s=>{const[a,b]=prog(s),r=a/b;return!a?'':r<.5?'l1':r<1?'l2':'l3'};
 const say=(t,b)=>{$('status').textContent=t;if(b){const x=document.createElement('button');x.type='button';x.textContent=b[0];x.onclick=b[1];$('status').append(x)}};
 
-function flower(){const d=D(sel),k=items(sel),[a,n]=prog(sel);let h='<path d="M150 190C148 240 158 280 150 330" stroke="#2f8f5b" stroke-width="9" fill="none"/><path d="M152 290C190 285 210 262 214 238C180 240 156 256 152 290Z" fill="#2f8f5b"/><path d="M151 308C116 302 98 284 92 260C126 262 148 278 151 308Z" fill="#46a873"/>';
-const w=Math.min(46,250/n);
-k.forEach((x,i)=>{const on=d[x]>0;h+=`<path transform="rotate(${360/n*i} 150 145)" d="M150 145C${150-w*1.5} 105 ${150-w} 18 150 22C${150+w} 18 ${150+w*1.5} 105 150 145Z" fill="${on?(i%2?'#cf0f5c':'#e5317a'):'#ffd6e5'}" stroke="#fff" stroke-width="3"/>`});
-h+=`<circle cx="150" cy="145" r="36" fill="#fff3f8"/><text x="150" y="154" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="27" fill="#520a2c">${a}/${n}</text>`;
+function flower(){const d=D(sel),k=items(sel),[a,n]=prog(sel);let h='<defs><linearGradient id="pa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6ea6"/><stop offset="1" stop-color="#c30a55"/></linearGradient><linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9cc4"/><stop offset="1" stop-color="#e5317a"/></linearGradient></defs><path d="M150 190C148 240 158 280 150 330" stroke="#2f8f5b" stroke-width="9" fill="none"/><path d="M152 290C190 285 210 262 214 238C180 240 156 256 152 290Z" fill="#2f8f5b"/><path d="M151 308C116 302 98 284 92 260C126 262 148 278 151 308Z" fill="#46a873"/>';
+const w=Math.min(46,250/n);h+='<g class="bloom">';
+k.forEach((x,i)=>{const on=d[x]>0;h+=`<path transform="rotate(${360/n*i} 150 145)" d="M150 145C${150-w*1.5} 105 ${150-w} 18 150 22C${150+w} 18 ${150+w*1.5} 105 150 145Z" fill="${on?(i%2?'url(#pa)':'url(#pb)'):'#ffe0ec'}" stroke="#fff" stroke-width="3"/>`});
+h+=`<circle cx="150" cy="145" r="40" fill="#ffd76a"/><circle cx="150" cy="145" r="33" fill="#fffaf0"/><text x="150" y="154" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="27" fill="#520a2c">${a}/${n}</text></g>`;
+if(a===n)h+=[[42,40],[262,62],[38,210],[268,196],[150,8]].map(([x,y],i)=>`<path class="spark" style="animation-delay:${i*.3}s" d="M${x} ${y-11}Q${x} ${y} ${x+11} ${y}Q${x} ${y} ${x} ${y+11}Q${x} ${y} ${x-11} ${y}Q${x} ${y} ${x} ${y-11}Z" fill="#ffb627"/>`).join('');
 $('flower').innerHTML=h;$('flower').setAttribute('aria-label',`Zrobione ${a} z ${n}`)}
 
 const row=(k,name,y,n,note,del)=>{const v=D(sel)[k],dis=!ok||sel>ref()?' disabled':'';return`<div class="row${del?' x':''}"><div><strong>${esc(name)}</strong>${note?`<small>${note}</small>`:''}</div>${del?`<button type="button" class="del" data-del="${esc(del)}" aria-label="Usuń: ${esc(name)}"${ok?'':' disabled'}>×</button>`:''}<div class="yn" role="group" aria-label="${esc(name)}"><button type="button" id="y-${esc(k)}" data-k="${esc(k)}" data-v="1" class="${v===1?'on':''}" aria-pressed="${v===1}"${dis}>${y}</button><button type="button" id="n-${esc(k)}" data-k="${esc(k)}" data-v="0" class="${v===0?'off':''}" aria-pressed="${v===0}"${dis}>${n}</button></div></div>`};
@@ -207,7 +213,7 @@ const readM=q=>q.docs.forEach(d=>{if(!dirty.has(d.id)&&!busy.has(d.id))S[d.id]=d
 const readT=q=>{T=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.id<b.id?-1:1)};
 async function load(){try{const[m,t]=await Promise.all([db.collection('months').get(),db.collection('topics').get()]);readM(m);readT(t);
 if(m.metadata?.fromCache||t.metadata?.fromCache){draw();return setTimeout(load,3000)}
-ok=true;say('Zapisuje się samo.');draw()}catch(e){say('Nie mogę wczytać danych. ',['Spróbuj ponownie',load])}}
+ok=true;say(window.KAL_GUEST?'Zapisuje się tylko w tej przeglądarce.':'Zapisuje się samo.');draw()}catch(e){say('Nie mogę wczytać danych. ',['Spróbuj ponownie',load])}}
 async function boot(d){if(d.tab)show(d.tab);if(d.sel){sel=clamp(d.sel);view=d.view??view;$('topic').value=d.topic||'';$('often').value=d.often||'all'}draw();
 const w=setTimeout(()=>{if(!ok)say('Wczytywanie trwa dłużej niż zwykle. Sprawdź internet.')},10000);
 db=await window.claude?.use?.('db');if(!db){clearTimeout(w);return say('Brak połączenia z zapisem.')}

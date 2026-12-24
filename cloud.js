@@ -7,12 +7,51 @@
   const database = new Promise(resolve => { ready = resolve; });
   window.claude = { use: () => database };
 
+  const GUEST = 'kalendarz_guest', LOCAL = 'kalendarz_local';
+  const flag = () => { try { return localStorage.getItem(GUEST) === '1'; } catch { return false; } };
+
+  function startGuest() {
+    window.KAL_GUEST = true;
+    const listeners = {};
+    const all = () => JSON.parse(localStorage.getItem(LOCAL) || '{}');
+    const read = async name => ({
+      docs: Object.entries(all())
+        .filter(([path]) => path.startsWith(name + '/'))
+        .map(([path, data]) => ({ id: path.slice(name.length + 1), data: () => data }))
+    });
+    const refresh = async name => { for (const next of listeners[name] || []) next(await read(name)); };
+    const write = async (path, data) => {
+      const docs = all();
+      if (data === undefined) delete docs[path]; else docs[path] = data;
+      localStorage.setItem(LOCAL, JSON.stringify(docs));
+      await refresh(path.split('/')[0]);
+    };
+    login.hidden = true;
+    main.hidden = false;
+    $('logout').textContent = 'Zaloguj się lub załóż konto';
+    $('logout').addEventListener('click', () => { localStorage.removeItem(GUEST); location.reload(); });
+    window.addEventListener('storage', () => Object.keys(listeners).forEach(refresh));
+    ready({
+      collection: name => ({ get: () => read(name), onSnapshot: next => { (listeners[name] ||= []).push(next); } }),
+      doc: path => ({ set: data => write(path, data), delete: () => write(path) })
+    });
+  }
+
+  if (flag()) return startGuest();
+  let client = null;
+  $('guest').addEventListener('click', () => {
+    try { localStorage.setItem(GUEST, '1'); } catch {
+      msg.textContent = 'Ta przeglądarka blokuje zapis. Zaloguj się.';
+      return;
+    }
+    location.reload();
+  });
   if (!window.supabase) {
     login.hidden = false;
-    msg.textContent = 'Nie mogę się połączyć. Sprawdź internet i odśwież stronę.';
+    msg.textContent = 'Logowanie chwilowo niedostępne. Sprawdź internet i odśwież stronę.';
     return;
   }
-  const client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
   const listeners = {};
   const check = ({ data, error }) => { if (error) throw error; return data; };
 

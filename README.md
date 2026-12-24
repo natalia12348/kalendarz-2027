@@ -2,7 +2,7 @@
 
 A pink habit calendar running from 23 December 2026 to the end of 2027: healthy food, water, strength and cardio training, sweets, honesty, Spanish, English and custom study topics. The interface is in Polish.
 
-Static HTML, CSS and JavaScript with no build step. Supabase provides sign-in (password or email link) and per-user storage.
+Static HTML, CSS and JavaScript with no build step. Supabase provides sign-in (password or email link) and per-user storage. Guests can skip sign-in; their data stays in the browser.
 
 ## Setup
 
