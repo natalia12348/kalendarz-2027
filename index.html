@@ -28,10 +28,10 @@ button{cursor:pointer;font-weight:700;background:var(--tint)}button:disabled{cur
 <section id="login" class="card" hidden><svg class="art" viewBox="0 0 200 200" aria-hidden="true"><path transform="rotate(0 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#e5317a" stroke="#fff" stroke-width="3"/><path transform="rotate(45 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#ff8fb8" stroke="#fff" stroke-width="3"/><path transform="rotate(90 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#e5317a" stroke="#fff" stroke-width="3"/><path transform="rotate(135 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#ff8fb8" stroke="#fff" stroke-width="3"/><path transform="rotate(180 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#e5317a" stroke="#fff" stroke-width="3"/><path transform="rotate(225 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#ff8fb8" stroke="#fff" stroke-width="3"/><path transform="rotate(270 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#e5317a" stroke="#fff" stroke-width="3"/><path transform="rotate(315 100 100)" d="M100 100C78 72 84 18 100 20C116 18 122 72 100 100Z" fill="#ff8fb8" stroke="#fff" stroke-width="3"/><circle cx="100" cy="100" r="24" fill="#ffd76a" stroke="#fff" stroke-width="4"/></svg>
 <p class="brand">Kalendarz 2027</p><p class="tag" lang="es">Todo es posible cuando tú quieres.</p>
 <button type="button" id="guest">Wejdź bez logowania</button>
-<p class="hint">Dane zostaną tylko w tej przeglądarce.</p>
+<p class="hint">Dane zostaną w tej przeglądarce. Po zalogowaniu przeniosą się na konto.</p>
 <h2 id="authtitle">albo zaloguj się</h2>
 <form id="auth">
-<input id="email" type="email" autocomplete="email" placeholder="E-mail" aria-label="E-mail" required>
+<input id="email" type="email" autocomplete="username" placeholder="Login (Twój e-mail)" aria-label="Login (e-mail)" required>
 <input id="pass" type="password" autocomplete="current-password" placeholder="Hasło (min. 6 znaków)" aria-label="Hasło" minlength="6" required>
 <button id="signin">Zaloguj</button>
 <button type="button" id="signup" class="alt">Załóż konto</button>

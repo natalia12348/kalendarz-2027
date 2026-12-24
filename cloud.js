@@ -78,13 +78,30 @@
     }
   };
 
+  async function moveGuestData() {
+    const local = JSON.parse(localStorage.getItem(LOCAL) || '{}');
+    if (!Object.keys(local).length) return;
+    const saved = check(await client.from(TABLE).select('path,data'));
+    const cloud = Object.fromEntries(saved.map(r => [r.path, r.data]));
+    for (const [path, data] of Object.entries(local)) {
+      let merged = data;
+      if (path.startsWith('months/')) merged = { d: { ...data.d, ...cloud[path]?.d } };
+      else if (cloud[path]) continue;
+      check(await client.from(TABLE).upsert({ path, data: merged }, { onConflict: 'user_id,path' }));
+    }
+    localStorage.removeItem(LOCAL);
+  }
+
   let signedIn = null;
   function apply(session) {
     const id = session?.user.id || null;
     if (signedIn && id !== signedIn) return location.reload();
     login.hidden = !!id;
     main.hidden = !id;
-    if (id && !signedIn) { signedIn = id; ready(db); }
+    if (id && !signedIn) {
+      signedIn = id;
+      moveGuestData().catch(() => {}).finally(() => ready(db));
+    }
   }
   client.auth.onAuthStateChange((event, session) => setTimeout(() => apply(session), 0));
 
@@ -107,6 +124,7 @@
       : await client.auth.signInWithPassword({ email, password });
     $('signin').disabled = $('signup').disabled = false;
     if (error) msg.textContent = errors[error.message] || 'Nie udało się: ' + error.message;
+    else if (create && data.user?.identities?.length === 0) msg.textContent = errors['User already registered'];
     else msg.textContent = create && !data.session ? 'Sprawdź pocztę i kliknij link, a potem zaloguj się tutaj.' : '';
   }
   $('auth').addEventListener('submit', e => { e.preventDefault(); submit(false); });
