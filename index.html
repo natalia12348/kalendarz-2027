@@ -74,9 +74,10 @@ form button{background:var(--hot);color:#fff;padding:0 4px}
 <div class="view" id="v-day">
 <section class="card" aria-label="Wybrany dzień"><div class="nav"><button id="prev" aria-label="Poprzedni dzień">‹</button><b id="date"></b><button id="next" aria-label="Następny dzień">›</button></div>
 <div id="week" role="group" aria-label="Tydzień"></div>
-<svg id="flower" viewBox="0 0 300 330" role="img"></svg><p id="msg" aria-live="polite"></p></section>
+<div class="stage" id="flowerbox"><canvas id="flower3d" role="img" hidden></canvas><svg id="flower" viewBox="0 0 300 330" role="img"></svg><span id="count" hidden></span></div><p id="msg" aria-live="polite"></p></section>
 <section class="card"><h2>Ciało</h2><div id="body"></div></section>
 <section class="card"><h2>Umysł</h2><div id="mind"></div></section>
+<section class="card"><h2><label for="note">Notatka dnia</label></h2><textarea id="note" rows="3" maxlength="2000" placeholder="Jak minął dzień? Co chcesz zapamiętać?"></textarea></section>
 <form id="add" class="card"><label for="topic">Dodaj do nauki</label>
 <input id="topic" maxlength="80" autocomplete="off" placeholder="np. zarządzanie jakością" required>
 <select id="often" aria-label="Jak często"><option value="all">Codziennie</option><option value="one">Tylko ten dzień</option></select>
@@ -125,6 +126,9 @@ form button{background:var(--hot);color:#fff;padding:0 4px}
 .hab{margin-top:14px}.hab div{display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-bottom:4px}
 </style>
 <div class="view" id="v-res" hidden>
+<section class="card" id="gardencard"><h2>Twój ogród</h2><div class="nav"><button id="rp" aria-label="Poprzedni miesiąc">‹</button><b id="rmon"></b><button id="rn" aria-label="Następny miesiąc">›</button></div>
+<div class="stage" id="gardenbox"><canvas id="garden3d" role="img"></canvas></div>
+<p class="key" id="gardenkey"></p></section>
 <div class="two">
 <section class="card"><h2>Dni bez słodyczy</h2><div class="num" id="run-sweet">0</div><div class="goal"><i id="bar-sweet" style="width:0"></i></div><p id="goal-sweet"></p></section>
 <section class="card"><h2>Dni bez kłamstw</h2><div class="num" id="run-lie">0</div><div class="goal"><i id="bar-lie" style="width:0"></i></div><p id="goal-lie"></p></section>
@@ -133,17 +137,24 @@ form button{background:var(--hot);color:#fff;padding:0 4px}
 </div>
 <section class="card"><h2 id="hm"></h2><div id="habits"></div></section>
 </div>
+<details class="card" id="more"><summary>Ustawienia</summary><div class="settings">
+<section><h3>Codzienne przypomnienie</h3><p>Pobierz i otwórz plik, a kalendarz w telefonie lub laptopie będzie Ci przypominał codziennie do końca 2027.</p>
+<div class="inline"><input id="remtime" type="time" value="20:00" aria-label="Godzina przypomnienia"><button type="button" id="remind">Pobierz przypomnienie</button></div></section>
+<section><h3>Kopia danych</h3><p>Zapisz wszystko do pliku. Wczytanie uzupełnia tylko brakujące dni, niczego nie nadpisuje.</p>
+<div class="inline"><button type="button" id="export">Zapisz kopię</button><button type="button" id="import">Wczytaj kopię</button><input id="file" type="file" accept="application/json,.json" hidden></div></section>
+<p id="status3" role="status"></p>
+<section><h3>Konto</h3>
 <button type="button" id="passopen" aria-expanded="false" hidden>Ustaw lub zmień hasło</button>
-<form id="newpass" class="card" hidden><label for="pass2">Nowe hasło</label>
+<form id="newpass" hidden><label for="pass2">Nowe hasło</label>
 <input id="who" type="email" autocomplete="username" hidden readonly>
 <input id="pass2" type="password" autocomplete="new-password" minlength="6" placeholder="min. 6 znaków" required>
 <button>Zapisz hasło</button></form>
 <p id="passmsg" role="status"></p>
-<button type="button" id="logout">Wyloguj</button>
+<button type="button" id="logout">Wyloguj</button></section></div></details>
 </main>
 
 <link rel="stylesheet" href="theme.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
 <script>{
@@ -160,21 +171,22 @@ const days=n=>n===1?'1 dzień':n+' dni';
 const BODY=[['food','Zdrowe jedzenie','Tak','Nie'],['water','Piłam wodę','Tak','Nie'],['sweet','Słodycze','Nie było','Były']];
 const LANG=[['es','Hiszpański'],['en','Angielski']];
 const MSG=['Dbasz dziś o dwie rzeczy naraz: o ciało i o umysł.','Zacznij od najłatwiejszego. Reszta pójdzie za ciosem.','Dziesięć minut nauki to o dziesięć więcej niż zero.','Nie musi być idealnie. Ma być dzisiaj.','Szklanka wody i pierwszy krok już za Tobą.','Zrób to dla siebie z jutra, ona Ci podziękuje.','Masz prawo iść powoli. Ważne, że idziesz.','Ruch dziś, lepsza głowa wieczorem.','Jedno małe „tak” wystarczy, żeby ruszyć.','Gorszy dzień niczego nie kasuje. Wracasz i lecisz dalej.','Twoje ciało pracuje dla Ciebie cały dzień. Daj mu coś dobrego.','Uczysz się dla siebie i to widać z każdym tygodniem.','Odpoczynek też jest częścią planu.'];
-let db=null,ok=false,S={},T=[],G=[],sel=ref(),view=vm(sel),lastRef=sel,undo=null;
+let three=null,noteTimer=0,db=null,ok=false,S={},T=[],G=[],sel=ref(),view=vm(sel),lastRef=sel,undo=null;
 const D=s=>S[s.slice(0,7)]?.[s.slice(8)]||{};
 const topics=s=>T.filter(t=>t.from<=s&&(!t.to||t.to>=s));
 // Trening i hiszpański przed lutym liczą się tylko na plus.
 const items=s=>{const d=D(s),k=['food','water','sweet','lie'];if(d.gym>0)k.push('gym');if(s>=ES||d.es===1)k.push('es');k.push('en',...topics(s).map(t=>'t_'+t.id));return k};
 const prog=s=>{const d=D(s),k=items(s);return[k.filter(x=>d[x]>0).length,k.length]};
 const lvl=s=>{const[a,b]=prog(s),r=a/b;return!a?'':r<.5?'l1':r<1?'l2':'l3'};
-const say=(t,b)=>{for(const id of['status','status2']){$(id).textContent=t;if(b){const x=document.createElement('button');x.type='button';x.textContent=b[0];x.onclick=b[1];$(id).append(x)}}};
+const say=(t,b)=>{for(const id of['status','status2','status3']){$(id).textContent=t;if(b){const x=document.createElement('button');x.type='button';x.textContent=b[0];x.onclick=b[1];$(id).append(x)}}};
 
 function flower(){const d=D(sel),k=items(sel),[a,n]=prog(sel);let h='<defs><linearGradient id="pa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6ea6"/><stop offset="1" stop-color="#c30a55"/></linearGradient><linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9cc4"/><stop offset="1" stop-color="#e5317a"/></linearGradient></defs><path d="M150 190C148 240 158 280 150 330" stroke="#2f8f5b" stroke-width="9" fill="none"/><path d="M152 290C190 285 210 262 214 238C180 240 156 256 152 290Z" fill="#2f8f5b"/><path d="M151 308C116 302 98 284 92 260C126 262 148 278 151 308Z" fill="#46a873"/>';
 const w=Math.min(46,250/n);h+='<g class="bloom">';
 k.forEach((x,i)=>{const on=d[x]>0;h+=`<path transform="rotate(${360/n*i} 150 145)" d="M150 145C${150-w*1.5} 105 ${150-w} 18 150 22C${150+w} 18 ${150+w*1.5} 105 150 145Z" fill="${on?(i%2?'url(#pa)':'url(#pb)'):'#ffe0ec'}" stroke="#fff" stroke-width="3"/>`});
 h+=`<circle cx="150" cy="145" r="40" fill="#ffd76a"/><circle cx="150" cy="145" r="33" fill="#fffaf0"/><text x="150" y="154" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="27" fill="#520a2c">${a}/${n}</text></g>`;
 if(a===n)h+=[[42,40],[262,62],[38,210],[268,196],[150,8]].map(([x,y],i)=>`<path class="spark" style="animation-delay:${i*.3}s" d="M${x} ${y-11}Q${x} ${y} ${x+11} ${y}Q${x} ${y} ${x} ${y+11}Q${x} ${y} ${x-11} ${y}Q${x} ${y} ${x} ${y-11}Z" fill="#ffb627"/>`).join('');
-$('flower').innerHTML=h;$('flower').setAttribute('aria-label',`Zrobione ${a} z ${n}`)}
+$('flower').innerHTML=h;for(const id of['flower','flower3d'])$(id).setAttribute('aria-label',`Zrobione ${a} z ${n}`);
+$('count').textContent=`${a} z ${n}`;three?.flower(k.map(x=>d[x]>0))}
 
 const row=(k,name,y,n,note,del)=>{const v=D(sel)[k],dis=!ok||sel>ref()?' disabled':'';return`<div class="row${del?' x':''}"><div><strong>${esc(name)}</strong>${note?`<small>${note}</small>`:''}</div>${del?`<button type="button" class="del" data-del="${esc(del)}" aria-label="Usuń: ${esc(name)}"${ok?'':' disabled'}>×</button>`:''}<div class="yn" role="group" aria-label="${esc(name)}"><button type="button" id="y-${esc(k)}" data-k="${esc(k)}" data-v="1" class="${v===1?'on':''}" aria-pressed="${v===1}"${dis}>${y}</button><button type="button" id="n-${esc(k)}" data-k="${esc(k)}" data-v="0" class="${v===0?'off':''}" aria-pressed="${v===0}"${dis}>${n}</button></div></div>`};
 
@@ -208,14 +220,19 @@ $('msg').textContent=sel>r?'Ten dzień dopiero przed Tobą.':a===n?'Pełny rozkw
 $('body').innerHTML=BODY.map(b=>row(...b)).join('')+gymRow();
 $('mind').innerHTML=row('lie','Kłamstwo','Nie było','Było')+LANG.map(l=>row(l[0],l[1],'Tak','Nie','')).join('')+topics(sel).map(x=>row('t_'+x.id,x.name,'Tak','Nie',x.to===x.from?'Tylko ten dzień':'',x.id)).join('');
 $('addb').disabled=!ok;
+const N=$('note');N.disabled=!ok;if(N.dataset.day!==sel||document.activeElement!==N){N.dataset.day=sel;const v=D(sel).note||'';if(N.value!==v)N.value=v}
 for(const k of['sweet','lie']){let run=0,best=0;for(let s=A;s<=r;s=add(s,1)){const v=D(s)[k];if(v===1)best=Math.max(best,++run);if(v===0)run=0}
 const goal=[3,7,14,30,60,100,150,200,300,365].find(g=>g>run)||365;
 $('run-'+k).textContent=run;$('bar-'+k).style.width=Math.min(100,run/goal*100)+'%';$('goal-'+k).textContent=`Następny cel: ${goal} dni. Twój rekord: ${days(best)}.`}
 const mo=add(r,-wd(r));
 for(const b of[1,2]){const g=cnt(mo,b);$('balls-'+b).innerHTML=Array.from({length:Math.max(2,g)},(_,i)=>`<i class="${i<g?'f':''}"></i>`).join('');$('week-'+b).textContent=g>=2?`Cel tygodnia zrobiony! Razem: ${g}.`:`${g} z 2`}
-$('hm').textContent=view?M[view-1]+' 2027':mn(0);$('mon').textContent=view?M[view-1]+' 2027':mn(0);$('pm').disabled=view===0;$('nm').disabled=view===12;
+$('hm').textContent=view?M[view-1]+' 2027':mn(0);$('mon').textContent=view?M[view-1]+' 2027':mn(0);$('rmon').textContent=$('mon').textContent;$('pm').disabled=$('rp').disabled=view===0;$('nm').disabled=$('rn').disabled=view===12;
 const pre=mp(view),L=dim(view);
 $('grid').innerHTML=Array.from({length:L},(_,i)=>{const s=pre+p2(i+1);return`<button type="button" id="d${i+1}" data-d="${s}" class="${lvl(s)}${s===sel?' sel':''}${D(s).gym>0?' t':''}${miss(s)?' miss':''}"${i?'':` style="grid-column:${wd(s)+1}"`} ${s<A?'disabled ':''}aria-label="${i+1} ${mn(view)}, zrobione ${prog(s).join(' z ')}${miss(s)?', za mało treningów w tym tygodniu':''}">${i+1}</button>`}).join('');
+const plot=Array.from({length:L},(_,i)=>{const s=pre+p2(i+1),[x,y]=prog(s);return{date:s,part:s>r?0:x/y,off:s<A||s>r,locked:s<A,today:s===t,col:wd(s),row:Math.floor((wd(pre+'01')+i)/7)}});
+const grown=plot.filter(x=>x.part>0).length;three?.garden(plot,view);
+$('garden3d').setAttribute('aria-label',`Ogród: ${days(grown)} z kwiatem`);
+$('gardenkey').textContent=grown?`Kwiaty w tym miesiącu: ${grown}. Im więcej zrobisz, tym wyższy kwiat. Dotknij kwiatka, żeby otworzyć ten dzień.`:'Każdy dzień, w którym coś zrobisz, wyrośnie tu jako kwiat.';
 const c=k=>{let q=0;for(let i=1;i<=L;i++)if(k==='str'?D(pre+p2(i)).gym&1:k==='car'?D(pre+p2(i)).gym&2:D(pre+p2(i))[k]===1)q++;return q};
 $('habits').innerHTML=[['food','Zdrowe jedzenie'],['water','Woda'],['sweet','Bez słodyczy'],['lie','Bez kłamstw'],['str','Siłowe'],['car','Cardio'],...LANG].map(([k,x])=>{const q=c(k);return`<div class="hab"><div><b>${x}</b><b>${days(q)}</b></div><span><i style="width:${q/L*100}%"></i></span></div>`}).join('');
 $('months').innerHTML=Array.from({length:12},(_,k)=>k+1).map(m=>`<button type="button" id="m${m}" data-m="${m}">${mn(m)}<span>${Array.from({length:dim(m)},(_,i)=>{const s=mp(m)+p2(i+1);return`<i class="${lvl(s)}${miss(s)?' miss':''}"${i?'':` style="grid-column:${wd(s)+1}"`}></i>`}).join('')}</span></button>`).join('');
@@ -247,7 +264,27 @@ $('prev').onclick=()=>go(add(sel,-1));$('next').onclick=()=>go(add(sel,1));
 $('gprev').onclick=()=>go(add(sel,-1));$('gnext').onclick=()=>go(add(sel,1));
 $('goaladd').onsubmit=e=>{e.preventDefault();const name=$('goalname').value.trim();if(!name||!ok)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 topicWrite(async()=>{await db.doc('goals/'+id).set({name});$('goalname').value=''},['Dodano cel: '+name])};
-$('pm').onclick=()=>{view--;draw()};$('nm').onclick=()=>{view++;draw()};
+$('pm').onclick=$('rp').onclick=()=>{view--;draw()};$('nm').onclick=$('rn').onclick=()=>{view++;draw()};
+$('note').oninput=e=>{if(!ok)return;const s=e.target.dataset.day,m=s.slice(0,7),o={...D(s)},v=e.target.value;if(v.trim())o.note=v;else delete o.note;S[m]={...S[m],[s.slice(8)]:o};dirty.add(m);clearTimeout(noteTimer);noteTimer=setTimeout(flush,700)};
+const flush=()=>{clearTimeout(noteTimer);if(ok)for(const m of[...dirty])save(m)};
+$('note').onblur=flush;addEventListener('online',flush);addEventListener('pagehide',flush);
+addEventListener('beforeunload',e=>{if(dirty.size||busy.size){flush();e.preventDefault()}});
+
+const download=(name,type,text)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('remind').onclick=()=>{const[hh,mm]=($('remtime').value||'20:00').split(':'),d=now().replace(/-/g,''),stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+download('kalendarz-przypomnienie.ics','text/calendar',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kalendarz 2027//PL','BEGIN:VEVENT','UID:przypomnienie@kalendarz-2027','DTSTAMP:'+stamp,`DTSTART:${d}T${hh}${mm}00`,'DURATION:PT10M','RRULE:FREQ=DAILY;UNTIL=20271231T235959','SUMMARY:Podlej swój kwiat 🌸','DESCRIPTION:'+location.origin+location.pathname,'URL:'+location.origin+location.pathname,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Podlej swój kwiat','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'))};
+$('export').onclick=()=>{if(!ok)return;download(`kalendarz-kopia-${now()}.json`,'application/json',JSON.stringify({app:'kalendarz-2027',months:S,topics:Object.fromEntries(T.map(({id,...x})=>[id,x])),goals:RAW},null,1));say('Kopia zapisana na urządzeniu.')};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!ok)return;
+let x;try{x=JSON.parse(await f.text());if(x.app!=='kalendarz-2027')throw 0}catch{return say('To nie jest kopia z tego kalendarza.')}
+const isDay=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s),id=k=>/^[a-z0-9]+$/i.test(k),name=v=>typeof v?.name==='string'&&v.name.trim();
+try{let added=0;say('Wczytuję…');
+for(const[m,ds]of Object.entries(x.months||{})){if(!/^(2026-12|2027-(0[1-9]|1[0-2]))$/.test(m))continue;const next={...S[m]};let hit=false;
+for(const[d,o]of Object.entries(ds||{})){if(!/^\d\d$/.test(d)||!o||typeof o!=='object'||Object.keys(next[d]||{}).length)continue;const clean=Object.fromEntries(Object.entries(o).filter(([k,v])=>k==='note'?typeof v==='string':Number.isInteger(v)&&v>=0&&v<=3));if(Object.keys(clean).length){next[d]=clean;hit=true;added++}}
+if(hit){await db.doc('months/'+m).set({d:next});S[m]=next}}
+for(const[k,v]of Object.entries(x.topics||{}))if(id(k)&&name(v)&&isDay(v.from)&&!T.some(t=>t.id===k))await db.doc('topics/'+k).set({name:v.name.slice(0,80),from:v.from,to:isDay(v.to)?v.to:null});
+for(const[k,v]of Object.entries(x.goals||{}))if(id(k)&&name(v)&&!RAW[k])await db.doc('goals/'+k).set({name:v.name.slice(0,120),...(v.hidden?{hidden:true}:{})});
+draw();say(`Wczytano. Uzupełnione dni: ${added}.`)}catch{say('Nie udało się wczytać całej kopii. Spróbuj jeszcze raz.')}};
 $('add').onsubmit=e=>{e.preventDefault();const name=$('topic').value.trim();if(!name||!ok)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 topicWrite(async()=>{await db.doc('topics/'+id).set({name,from:sel,to:$('often').value==='one'?sel:null});$('topic').value=''},['Dodano: '+name])};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
@@ -255,16 +292,20 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
 const readM=q=>q.docs.forEach(d=>{if(!dirty.has(d.id)&&!busy.has(d.id))S[d.id]=d.data().d||{}});
 const readT=q=>{T=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.id<b.id?-1:1)};
 const START={'01ksiazka':{name:'Napisanie książki'},'02angielski':{name:'Certyfikat z angielskiego'},'03hiszpanski':{name:'Certyfikat z hiszpańskiego'},'04aplikacja':{name:'Wydanie własnej aplikacji'}};
-const readG=q=>{G=Object.entries({...START,...Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}).filter(([,g])=>!g.hidden).map(([id,g])=>({...g,id})).sort((a,b)=>a.id<b.id?-1:1)};
+let RAW={};
+const readG=q=>{RAW=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));G=Object.entries({...START,...RAW}).filter(([,g])=>!g.hidden).map(([id,g])=>({...g,id})).sort((a,b)=>a.id<b.id?-1:1)};
 async function load(){try{const[m,t,g]=await Promise.all([db.collection('months').get(),db.collection('topics').get(),db.collection('goals').get()]);readM(m);readT(t);readG(g);
 if(m.metadata?.fromCache||t.metadata?.fromCache){draw();return setTimeout(load,3000)}
 ok=true;say(window.KAL_GUEST?'Zapisuje się tylko w tej przeglądarce.':'Zapisuje się samo.');draw()}catch(e){say('Nie mogę wczytać danych. ',['Spróbuj ponownie',load])}}
-async function boot(d){if(d.tab)show(d.tab);if(d.sel){sel=clamp(d.sel);view=d.view??view;$('topic').value=d.topic||'';$('often').value=d.often||'all'}draw();
+async function boot(){draw();
 const w=setTimeout(()=>{if(!ok)say('Wczytywanie trwa dłużej niż zwykle. Sprawdź internet.')},10000);
-db=await window.claude?.use?.('db');if(!db){clearTimeout(w);return say('Brak połączenia z zapisem.')}
+db=await window.kalendarz?.db();if(!db){clearTimeout(w);return say('Brak połączenia z zapisem.')}
 await load();clearTimeout(w);
 const err=()=>say('Utracono połączenie. Odśwież stronę.');
 db.collection('months').onSnapshot(q=>{readM(q);draw()},err);db.collection('topics').onSnapshot(q=>{readT(q);draw()},err);db.collection('goals').onSnapshot(q=>{readG(q);draw()},err)}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({sel,tab,view,topic:$('topic').value,often:$('often').value}));
-if(hot?.ready)hot.ready(d=>boot(d||{}));else boot(hot?.data??{});
+boot();
+const flat=()=>{three=null;$('flower3d').hidden=$('count').hidden=$('gardencard').hidden=true;$('flower').style.display='block'};
+import('./scene.js').then(m=>{const x=m.start({flower:$('flower3d'),garden:$('garden3d'),lost:flat,pick:s=>{go(s);show('day');scrollTo(0,0)}});
+$('flower3d').hidden=$('count').hidden=false;$('flower').style.display='none';three=x;draw()}).catch(flat);
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>

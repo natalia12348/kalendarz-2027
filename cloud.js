@@ -5,7 +5,7 @@
   const login = $('login'), main = document.querySelector('main'), msg = $('authmsg');
   let ready;
   const database = new Promise(resolve => { ready = resolve; });
-  window.claude = { use: () => database };
+  window.kalendarz = { db: () => database };
 
   const GUEST = 'kalendarz_guest', LOCAL = 'kalendarz_local';
   const flag = () => { try { return localStorage.getItem(GUEST) === '1'; } catch { return false; } };
