@@ -44,14 +44,14 @@ button{cursor:pointer;font-weight:700;background:var(--tint)}button:disabled{cur
 
 <style>
 h1{font-size:clamp(26px,7.4vw,36px);text-align:center;text-wrap:balance;padding:4px 0}
-.tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,110px));justify-content:center;gap:8px;background:var(--card);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;box-shadow:0 -4px 18px rgba(160,10,71,.22)}
+.tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,110px));justify-content:center;gap:8px;background:var(--card);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;box-shadow:0 -4px 18px rgba(160,10,71,.22)}
 .tabs button{background:none;height:56px;font-size:14px;line-height:1.2;padding:0;color:var(--soft)}.tabs svg{display:block;width:24px;height:24px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .tabs [aria-selected=true]{background:var(--hot);color:#fff}
 .nav{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;gap:8px;text-align:center}
 .nav b{font-size:20px}.nav button{font-size:22px;padding:0}
 </style>
 <header class="hero"><p class="brand">Kalendarz 2027</p><h1 lang="es">Todo es posible cuando tú quieres.</h1></header>
-<div class="tabs" role="tablist"><button type="button" role="tab" id="tab-day" data-tab="day" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 9C8 2 16 2 12 9M15 12C22 8 22 16 15 12M12 15C16 22 8 22 12 15M9 12C2 16 2 8 9 12"/></svg>Dzień</button><button type="button" role="tab" id="tab-cal" data-tab="cal" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 2V6M16 2V6"/></svg>Kalendarz</button><button type="button" role="tab" id="tab-res" data-tab="res" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V13M12 20V4M19 20V9"/></svg>Wyniki</button></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" id="tab-day" data-tab="day" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 9C8 2 16 2 12 9M15 12C22 8 22 16 15 12M12 15C16 22 8 22 12 15M9 12C2 16 2 8 9 12"/></svg>Dzień</button><button type="button" role="tab" id="tab-goal" data-tab="goal" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Cele</button><button type="button" role="tab" id="tab-cal" data-tab="cal" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 2V6M16 2V6"/></svg>Kalendarz</button><button type="button" role="tab" id="tab-res" data-tab="res" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V13M12 20V4M19 20V9"/></svg>Wyniki</button></div>
 
 <style>
 #flower{display:block;width:min(100%,270px);margin:12px auto 6px}#flower path{transition:fill .35s}
@@ -99,6 +99,15 @@ form button{background:var(--hot);color:#fff;padding:0 4px}
 #months i{aspect-ratio:1;border-radius:50%;background:#ffcade}
 @media(min-width:560px){#months{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
+<div class="view" id="v-goal" hidden>
+<section class="card"><h2>Moje cele</h2><div class="nav"><button id="gprev" aria-label="Poprzedni dzień">‹</button><b id="gdate"></b><button id="gnext" aria-label="Następny dzień">›</button></div></section>
+<div id="goals"></div>
+<form id="goaladd" class="card"><label for="goalname">Nowy cel</label>
+<input id="goalname" maxlength="120" autocomplete="off" placeholder="np. zdać egzamin z hiszpańskiego" required>
+<button id="goaladdb">Dodaj cel</button></form>
+<div id="status2" role="status"></div>
+</div>
+
 <div class="view" id="v-cal" hidden>
 <section class="card"><div class="nav"><button id="pm" aria-label="Poprzedni miesiąc">‹</button><b id="mon"></b><button id="nm" aria-label="Następny miesiąc">›</button></div>
 <div class="dow"><span>pn</span><span>wt</span><span>śr</span><span>cz</span><span>pt</span><span>sb</span><span>nd</span></div><div id="grid"></div>
@@ -151,14 +160,14 @@ const days=n=>n===1?'1 dzień':n+' dni';
 const BODY=[['food','Zdrowe jedzenie','Tak','Nie'],['water','Piłam wodę','Tak','Nie'],['sweet','Słodycze','Nie było','Były']];
 const LANG=[['es','Hiszpański'],['en','Angielski']];
 const MSG=['Dbasz dziś o dwie rzeczy naraz: o ciało i o umysł.','Zacznij od najłatwiejszego. Reszta pójdzie za ciosem.','Dziesięć minut nauki to o dziesięć więcej niż zero.','Nie musi być idealnie. Ma być dzisiaj.','Szklanka wody i pierwszy krok już za Tobą.','Zrób to dla siebie z jutra, ona Ci podziękuje.','Masz prawo iść powoli. Ważne, że idziesz.','Ruch dziś, lepsza głowa wieczorem.','Jedno małe „tak” wystarczy, żeby ruszyć.','Gorszy dzień niczego nie kasuje. Wracasz i lecisz dalej.','Twoje ciało pracuje dla Ciebie cały dzień. Daj mu coś dobrego.','Uczysz się dla siebie i to widać z każdym tygodniem.','Odpoczynek też jest częścią planu.'];
-let db=null,ok=false,S={},T=[],sel=ref(),view=vm(sel),lastRef=sel,undo=null;
+let db=null,ok=false,S={},T=[],G=[],sel=ref(),view=vm(sel),lastRef=sel,undo=null;
 const D=s=>S[s.slice(0,7)]?.[s.slice(8)]||{};
 const topics=s=>T.filter(t=>t.from<=s&&(!t.to||t.to>=s));
 // Trening i hiszpański przed lutym liczą się tylko na plus.
 const items=s=>{const d=D(s),k=['food','water','sweet','lie'];if(d.gym>0)k.push('gym');if(s>=ES||d.es===1)k.push('es');k.push('en',...topics(s).map(t=>'t_'+t.id));return k};
 const prog=s=>{const d=D(s),k=items(s);return[k.filter(x=>d[x]>0).length,k.length]};
 const lvl=s=>{const[a,b]=prog(s),r=a/b;return!a?'':r<.5?'l1':r<1?'l2':'l3'};
-const say=(t,b)=>{$('status').textContent=t;if(b){const x=document.createElement('button');x.type='button';x.textContent=b[0];x.onclick=b[1];$('status').append(x)}};
+const say=(t,b)=>{for(const id of['status','status2']){$(id).textContent=t;if(b){const x=document.createElement('button');x.type='button';x.textContent=b[0];x.onclick=b[1];$(id).append(x)}}};
 
 function flower(){const d=D(sel),k=items(sel),[a,n]=prog(sel);let h='<defs><linearGradient id="pa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6ea6"/><stop offset="1" stop-color="#c30a55"/></linearGradient><linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9cc4"/><stop offset="1" stop-color="#e5317a"/></linearGradient></defs><path d="M150 190C148 240 158 280 150 330" stroke="#2f8f5b" stroke-width="9" fill="none"/><path d="M152 290C190 285 210 262 214 238C180 240 156 256 152 290Z" fill="#2f8f5b"/><path d="M151 308C116 302 98 284 92 260C126 262 148 278 151 308Z" fill="#46a873"/>';
 const w=Math.min(46,250/n);h+='<g class="bloom">';
@@ -175,10 +184,23 @@ const cnt=(mo,b)=>{let g=0;for(let i=0;i<7;i++)if(D(add(mo,i)).gym&b)g++;return 
 // tydzień (pn-nd), który już minął bez 2 siłowych albo bez 2 cardio
 const miss=s=>{const mo=add(s,-wd(s));return s>=A&&add(mo,6)<now()&&(cnt(mo,1)<2||cnt(mo,2)<2)};
 
+const marked=(s,k)=>D(s)[k]===1;
+function drawGoals(){const r=ref();
+$('gdate').textContent=$('date').textContent;$('gprev').disabled=sel===A;$('gnext').disabled=sel===Z;$('goaladdb').disabled=!ok;
+const first=add(sel,-wd(sel)),dis=!ok||sel>r?' disabled':'';
+$('goals').innerHTML=G.map(g=>{const k='g_'+g.id,v=D(sel)[k];
+const week=['pn','wt','śr','cz','pt','sb','nd'].map((x,i)=>({x,on:marked(add(first,i),k),now:add(first,i)===sel}));
+let total=0;for(let s=A;s<=r;s=add(s,1))if(marked(s,k))total++;
+return`<section class="card cel"><div class="celhead"><strong>${esc(g.name)}</strong><button type="button" class="del" data-goaldel="${esc(g.id)}" aria-label="Usuń cel: ${esc(g.name)}"${ok?'':' disabled'}>×</button></div>
+<p>${sel===now()?'Zrobiłaś dziś coś w tym kierunku?':'Zrobiłaś tego dnia coś w tym kierunku?'}</p>
+<div class="yn" role="group" aria-label="${esc(g.name)}"><button type="button" id="y-${esc(k)}" data-k="${esc(k)}" data-v="1" class="${v===1?'on':''}" aria-pressed="${v===1}"${dis}>Tak</button><button type="button" id="n-${esc(k)}" data-k="${esc(k)}" data-v="0" class="${v===0?'off':''}" aria-pressed="${v===0}"${dis}>Nie</button></div>
+<div class="dots" aria-hidden="true">${week.map(d=>`<span class="${d.on?'f':''}${d.now?' now':''}"><i></i>${d.x}</span>`).join('')}</div>
+<small>W tym tygodniu: ${week.filter(d=>d.on).length} z 7. Razem: ${days(total)}.</small></section>`}).join('')||'<p class="card empty">Nie masz jeszcze żadnych celów. Wpisz pierwszy poniżej.</p>'}
+
 function draw(){const f=document.activeElement?.id,t=now(),r=ref();if(r!==lastRef){if(sel===lastRef){sel=r;view=vm(r)}lastRef=r}
 $('date').textContent=new Date(ms(sel)).toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 $('prev').disabled=sel===A;$('next').disabled=sel===Z;
-flower();
+flower();drawGoals();
 const first=add(sel,-wd(sel));
 $('week').innerHTML=['pn','wt','śr','cz','pt','sb','nd'].map((x,i)=>{const s=add(first,i);return`<button type="button" id="w${i}" data-d="${s}" class="${lvl(s)}${s===sel?' sel':''}"${s<A||s>Z?' disabled':''} aria-label="${x} ${+s.slice(8)}, zrobione ${prog(s).join(' z ')}"><small>${x}</small>${+s.slice(8)}</button>`}).join('');
 const[a,n]=prog(sel);
@@ -203,9 +225,9 @@ const dirty=new Set(),busy=new Set();
 async function save(m){dirty.add(m);if(busy.has(m))return;busy.add(m);say('Zapisuję…');
 try{while(dirty.has(m)){dirty.delete(m);await db.doc('months/'+m).set({d:JSON.parse(JSON.stringify(S[m]))})}say('Zapisane.')}
 catch(e){dirty.add(m);say('Nie udało się zapisać. ',['Spróbuj ponownie',()=>save(m)])}finally{busy.delete(m)}}
-let tab='day';const show=x=>{tab=x;for(const k of['day','cal','res']){$('v-'+k).hidden=k!==x;$('tab-'+k).setAttribute('aria-selected',k===x)}};
+let tab='day';const show=x=>{tab=x;for(const k of['day','goal','cal','res']){$('v-'+k).hidden=k!==x;$('tab-'+k).setAttribute('aria-selected',k===x)}};
 const go=s=>{sel=clamp(s);view=vm(sel);draw()};
-async function topicWrite(fn,msg){try{await fn();say(msg[0],msg[1])}catch(e){say('Nie udało się zapisać tematu. Spróbuj jeszcze raz.')}}
+async function topicWrite(fn,msg){try{await fn();say(msg[0],msg[1])}catch(e){say('Nie udało się zapisać. Spróbuj jeszcze raz.')}}
 
 const full=()=>{const[a,n]=prog(sel);return a===n};
 function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -217,9 +239,14 @@ else if(x.k&&ok){const m=sel.slice(0,7),d=sel.slice(8),o={...D(sel)},v=+x.v;if(o
 else if(x.g&&ok){const m=sel.slice(0,7),d=sel.slice(8),o={...D(sel)},b=+x.g,v=o.gym;const n=b?((v||0)^b)||null:v===0?null:0;if(n===null)delete o.gym;else o.gym=n;S[m]={...S[m],[d]:o};draw();save(m);if(!was&&full())burst()}
 else if(x.del&&ok){const t=T.find(q=>q.id===x.del);if(!t)return;const old={name:t.name,from:t.from,to:t.to||null},ref1=db.doc('topics/'+t.id),end=add(sel,-1);
 topicWrite(()=>end<t.from?ref1.delete():ref1.set({...old,to:end}),['Usunięto z listy. ',['Cofnij',()=>topicWrite(()=>ref1.set(old),['Przywrócono.'])]])}
+else if(x.goaldel&&ok){const g=G.find(q=>q.id===x.goaldel);if(!g)return;const ref2=db.doc('goals/'+g.id),old={name:g.name};
+topicWrite(()=>START[g.id]?ref2.set({...old,hidden:true}):ref2.delete(),['Usunięto cel. ',['Cofnij',()=>topicWrite(()=>ref2.set(old),['Przywrócono.'])]])}
 else if(x.d){go(x.d);show('day');scrollTo(0,0)}
 else if(x.m){view=+x.m;draw();$('grid').scrollIntoView({block:'center'})}});
 $('prev').onclick=()=>go(add(sel,-1));$('next').onclick=()=>go(add(sel,1));
+$('gprev').onclick=()=>go(add(sel,-1));$('gnext').onclick=()=>go(add(sel,1));
+$('goaladd').onsubmit=e=>{e.preventDefault();const name=$('goalname').value.trim();if(!name||!ok)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+topicWrite(async()=>{await db.doc('goals/'+id).set({name});$('goalname').value=''},['Dodano cel: '+name])};
 $('pm').onclick=()=>{view--;draw()};$('nm').onclick=()=>{view++;draw()};
 $('add').onsubmit=e=>{e.preventDefault();const name=$('topic').value.trim();if(!name||!ok)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 topicWrite(async()=>{await db.doc('topics/'+id).set({name,from:sel,to:$('often').value==='one'?sel:null});$('topic').value=''},['Dodano: '+name])};
@@ -227,7 +254,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
 
 const readM=q=>q.docs.forEach(d=>{if(!dirty.has(d.id)&&!busy.has(d.id))S[d.id]=d.data().d||{}});
 const readT=q=>{T=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.id<b.id?-1:1)};
-async function load(){try{const[m,t]=await Promise.all([db.collection('months').get(),db.collection('topics').get()]);readM(m);readT(t);
+const START={'01ksiazka':{name:'Napisanie książki'},'02angielski':{name:'Certyfikat z angielskiego'},'03hiszpanski':{name:'Certyfikat z hiszpańskiego'},'04aplikacja':{name:'Wydanie własnej aplikacji'}};
+const readG=q=>{G=Object.entries({...START,...Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}).filter(([,g])=>!g.hidden).map(([id,g])=>({...g,id})).sort((a,b)=>a.id<b.id?-1:1)};
+async function load(){try{const[m,t,g]=await Promise.all([db.collection('months').get(),db.collection('topics').get(),db.collection('goals').get()]);readM(m);readT(t);readG(g);
 if(m.metadata?.fromCache||t.metadata?.fromCache){draw();return setTimeout(load,3000)}
 ok=true;say(window.KAL_GUEST?'Zapisuje się tylko w tej przeglądarce.':'Zapisuje się samo.');draw()}catch(e){say('Nie mogę wczytać danych. ',['Spróbuj ponownie',load])}}
 async function boot(d){if(d.tab)show(d.tab);if(d.sel){sel=clamp(d.sel);view=d.view??view;$('topic').value=d.topic||'';$('often').value=d.often||'all'}draw();
@@ -235,7 +264,7 @@ const w=setTimeout(()=>{if(!ok)say('Wczytywanie trwa dłużej niż zwykle. Spraw
 db=await window.claude?.use?.('db');if(!db){clearTimeout(w);return say('Brak połączenia z zapisem.')}
 await load();clearTimeout(w);
 const err=()=>say('Utracono połączenie. Odśwież stronę.');
-db.collection('months').onSnapshot(q=>{readM(q);draw()},err);db.collection('topics').onSnapshot(q=>{readT(q);draw()},err)}
+db.collection('months').onSnapshot(q=>{readM(q);draw()},err);db.collection('topics').onSnapshot(q=>{readT(q);draw()},err);db.collection('goals').onSnapshot(q=>{readG(q);draw()},err)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({sel,tab,view,topic:$('topic').value,often:$('often').value}));
 if(hot?.ready)hot.ready(d=>boot(d||{}));else boot(hot?.data??{});
 }</script></body></html>
