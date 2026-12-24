@@ -39,3 +39,20 @@ h2::after{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradi
 @keyframes sway{50%{transform:rotate(2.5deg) scale(1.02)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes twinkle{50%{transform:scale(.4);opacity:.4}}
+#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:14px}
+#week button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0;min-height:54px;line-height:1.1;background:#ffeef5}
+#week small{font-size:12px;font-weight:500;opacity:.75}
+#week .sel{box-shadow:0 0 0 3px var(--ink)}
+#passopen,#logout{display:block;margin:0 auto;background:none;text-decoration:underline;color:var(--ink)}
+#newpass{grid-template-columns:minmax(0,1fr)}
+#passmsg{text-align:center;font-size:14px}#passmsg:empty{display:none}
+.confetti{position:fixed;z-index:20;top:-16px;width:9px;height:14px;border-radius:3px;pointer-events:none;animation:fall linear forwards;opacity:0}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:.9;transform:translateY(105vh) rotate(720deg)}}
+@media(min-width:900px){
+main{max-width:980px}
+#v-day,#v-cal{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+#v-day>:first-child{grid-column:1;grid-row:1/span 4;position:sticky;top:16px}
+#v-day>:not(:first-child){grid-column:2}
+.two{grid-template-columns:repeat(4,minmax(0,1fr))}
+#months{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

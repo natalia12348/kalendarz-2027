@@ -100,6 +100,8 @@
     main.hidden = !id;
     if (id && !signedIn) {
       signedIn = id;
+      $('who').value = session.user.email || '';
+      $('passopen').hidden = false;
       moveGuestData().catch(() => {}).finally(() => ready(db));
     }
   }
@@ -134,6 +136,26 @@
     msg.textContent = 'Chwileczkę…';
     const { error } = await client.auth.signInWithOtp({ email: $('email').value.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
     msg.textContent = error ? 'Nie udało się: ' + error.message : 'Sprawdź pocztę i kliknij link.';
+  });
+  $('passopen').addEventListener('click', () => {
+    const open = $('newpass').hidden;
+    $('newpass').hidden = !open;
+    $('passopen').setAttribute('aria-expanded', open);
+    $('passmsg').textContent = '';
+    if (open) $('pass2').focus();
+  });
+  $('newpass').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('passmsg').textContent = 'Zapisuję…';
+    const { error } = await client.auth.updateUser({ password: $('pass2').value });
+    if (error) {
+      $('passmsg').textContent = error.code === 'same_password' ? 'To jest Twoje obecne hasło.' : 'Nie udało się: ' + error.message;
+      return;
+    }
+    $('newpass').reset();
+    $('newpass').hidden = true;
+    $('passopen').setAttribute('aria-expanded', false);
+    $('passmsg').textContent = 'Hasło zapisane. Następnym razem zaloguj się nim.';
   });
   $('logout').addEventListener('click', () => client.auth.signOut());
 })();

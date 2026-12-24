@@ -4,6 +4,8 @@ A pink habit calendar running from 23 December 2026 to the end of 2027: healthy 
 
 Static HTML, CSS and JavaScript with no build step. Supabase provides sign-in (password or email link) and per-user storage. Guests can skip sign-in; their data stays in the browser and moves to the account on first sign-in.
 
+On a phone, "Add to home screen" in the browser menu installs it with its own icon.
+
 ## Setup
 
 1. Run `supabase/schema.sql` in the Supabase SQL editor.
